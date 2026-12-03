@@ -55,7 +55,7 @@ export function aoMudarEstado(fn) {
 }
 
 /** Executa o código do aluno. Resolve com o resultado do executor.py. */
-export function executar(codigo, fase) {
+export function executar(codigo, exercicio) {
   iniciarMotor();
   return new Promise((resolver, rejeitar) => {
     const id = proximoId++;
@@ -64,9 +64,9 @@ export function executar(codigo, fase) {
       worker.terminate();
       worker = null;
       criarWorker();
-      resolver({ tempoEsgotado: true, sintaxe: null, cenarios: [] });
+      resolver({ tempoEsgotado: true, sintaxe: null, testes: [], requisito: null });
     }, estado === "pronto" ? TEMPO_LIMITE_MS : TEMPO_LIMITE_MS + 60000);
     pendentes.set(id, { resolver, rejeitar, timer });
-    worker.postMessage({ id, codigo, fase });
+    worker.postMessage({ id, codigo, exercicio });
   });
 }

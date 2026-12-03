@@ -1,34 +1,38 @@
-// Progresso do jogador: robô, experiência, estrelas e código salvo.
+// Progresso do aluno: aparência, experiência, estrelas, broches e código salvo.
 // Tudo fica no localStorage do navegador.
 
-import { PECAS } from "./robo.js";
+import { CATALOGO } from "./avatar.js";
 
-const CHAVE = "estacao-codigo-v1";
+const CHAVE = "escola-codigo-v1";
 
-export const NIVEIS_XP = [0, 50, 120, 200, 300, 420, 560, 720];
-export const PATENTES = [
-  "Aprendiz de manutenção",
-  "Técnico júnior",
-  "Técnico de bordo",
-  "Operador de doca",
-  "Engenheiro de bordo",
-  "Navegador",
-  "Especialista em sistemas",
-  "Comandante da estação",
+export const NIVEIS_XP = [0, 60, 160, 320, 520, 760, 1040, 1360, 1720, 2200];
+export const TITULOS = [
+  "Calouro",
+  "Aluno aplicado",
+  "Destaque da turma",
+  "Monitor",
+  "Representante da turma",
+  "Assistente do professor",
+  "Orador da turma",
+  "Veterano",
+  "Formando",
+  "Lenda da escola",
 ];
 
-const XP_CONCLUIR = 20;
-const XP_ESTRELA = 10;
+const XP = {
+  exercicio: { concluir: 20, estrela: 10 },
+  projeto: { concluir: 40, estrela: 20 },
+};
 
-let dados = null; // fases.json
+let dados = null; // salas.json
 let estado = vazio();
 
 function vazio() {
-  return { robo: null, xp: 0, fases: {}, codigos: {}, modulosVistos: [] };
+  return { aluno: null, xp: 0, ex: {}, codigos: {}, ultimaSala: null };
 }
 
-export function carregar(dadosFases) {
-  dados = dadosFases;
+export function carregar(dadosSalas) {
+  dados = dadosSalas;
   try {
     const bruto = localStorage.getItem(CHAVE);
     if (bruto) estado = Object.assign(vazio(), JSON.parse(bruto));
@@ -56,15 +60,19 @@ export function reiniciar() {
 }
 
 export const obter = () => estado;
-export const dadosFases = () => dados;
 
-export function definirRobo(robo) {
-  estado.robo = { ...robo };
+export function definirAluno(aluno) {
+  estado.aluno = { ...aluno };
   salvar();
 }
 
-export function salvarCodigo(faseId, codigo) {
-  estado.codigos[faseId] = codigo;
+export function salvarCodigo(exId, codigo) {
+  estado.codigos[exId] = codigo;
+  salvar();
+}
+
+export function marcarUltimaSala(n) {
+  estado.ultimaSala = n;
   salvar();
 }
 
@@ -76,118 +84,138 @@ export function nivelDe(xp) {
   const proximo = NIVEIS_XP[nivel] ?? null;
   return {
     nivel,
-    patente: PATENTES[nivel - 1],
+    titulo: TITULOS[nivel - 1],
     atual,
     proximo,
     progresso: proximo === null ? 1 : (xp - atual) / (proximo - atual),
   };
 }
 
-export function pecasDoNivel(nivel) {
-  const novas = [];
-  for (const [categoria, lista] of Object.entries(PECAS)) {
-    for (const p of lista) if (p.nivel === nivel) novas.push({ categoria, ...p });
+export const nivelAtual = () => nivelDe(estado.xp);
+
+export function itensDoNivel(nivel) {
+  const novos = [];
+  for (const [categoria, cat] of Object.entries(CATALOGO)) {
+    for (const it of cat.itens) if (it.nivel === nivel) novos.push({ categoria, ...it });
   }
-  return novas;
+  return novos;
 }
 
-export const pecaLiberada = (peca) => nivelDe(estado.xp).nivel >= peca.nivel;
+export const itemLiberado = (it) => nivelAtual().nivel >= it.nivel;
 
-// -------------------------------------------------------- fases e capítulos
-export function todasFases() {
-  return dados.capitulos.flatMap((c) => c.fases.map((f) => ({ ...f, capitulo: c.id })));
+// ---------------------------------------------------------- salas e exercícios
+export const salas = () => dados.salas;
+export const acharSala = (n) => dados.salas.find((s) => s.id === Number(n)) || null;
+export const atividadesDa = (sala) => [...sala.exercicios, sala.projeto];
+
+export function acharExercicio(id) {
+  for (const sala of dados.salas) {
+    const lista = atividadesDa(sala);
+    const i = lista.findIndex((e) => e.id === id);
+    if (i !== -1) return { ex: lista[i], sala, indice: i };
+  }
+  return null;
 }
 
-export function acharFase(id) {
-  return todasFases().find((f) => f.id === id) || null;
+export const exConcluido = (id) => Boolean(estado.ex[id]?.concluido);
+export const estrelasDe = (id) => estado.ex[id]?.estrelas || [false, false, false];
+
+export const salaConcluida = (n) => {
+  const sala = acharSala(n);
+  return Boolean(sala) && exConcluido(sala.projeto.id);
+};
+
+export function salaLiberada(n) {
+  const sala = acharSala(n);
+  if (!sala) return false;
+  return sala.id === 1 || salaConcluida(sala.id - 1);
 }
 
-export const faseConcluida = (id) => Boolean(estado.fases[id]?.concluida);
-export const estrelasDa = (id) => estado.fases[id]?.estrelas || [false, false, false];
-
-export function capituloConcluido(cap) {
-  return cap.fases.length > 0 && cap.fases.every((f) => faseConcluida(f.id));
+export function exLiberado(id) {
+  const achado = acharExercicio(id);
+  if (!achado || !salaLiberada(achado.sala.id)) return false;
+  const lista = atividadesDa(achado.sala);
+  if (achado.ex.tipo === "projeto") return achado.sala.exercicios.every((e) => exConcluido(e.id));
+  return achado.indice === 0 || exConcluido(lista[achado.indice - 1].id);
 }
 
-export function capituloLiberado(capId) {
-  const cap = dados.capitulos.find((c) => c.id === capId);
-  if (!cap || cap.em_breve) return false;
-  const anterior = dados.capitulos.find((c) => c.id === capId - 1);
-  return !anterior || capituloConcluido(anterior);
+/** Próxima atividade da mesma sala que está liberada e ainda não foi feita (ou a seguinte). */
+export function proximaAtividade(id) {
+  const { sala, indice } = acharExercicio(id);
+  const lista = atividadesDa(sala);
+  const prox = lista[indice + 1];
+  return prox && exLiberado(prox.id) ? prox : null;
 }
 
-export function faseLiberada(id) {
-  const fase = acharFase(id);
-  if (!fase || !capituloLiberado(fase.capitulo)) return false;
-  const cap = dados.capitulos.find((c) => c.id === fase.capitulo);
-  const i = cap.fases.findIndex((f) => f.id === id);
-  return i === 0 || faseConcluida(cap.fases[i - 1].id);
+/** Primeira atividade pendente da escola, para o botão de continuar. */
+export function atividadePendente() {
+  for (const sala of dados.salas) {
+    if (!salaLiberada(sala.id)) return null;
+    for (const ex of atividadesDa(sala)) {
+      if (!exConcluido(ex.id) && exLiberado(ex.id)) return { ex, sala };
+    }
+  }
+  return null;
 }
 
-export function proximaFase(id) {
-  const lista = todasFases();
-  const i = lista.findIndex((f) => f.id === id);
-  const prox = lista[i + 1];
-  return prox && faseLiberada(prox.id) ? prox : null;
-}
-
-export function modulosInstalados() {
-  return dados.modulos.filter((m) => capituloLiberado(m.capitulo)).map((m) => m.id);
-}
-
-/** Comandos que o robô entende numa fase do capítulo informado. */
-export function comandosDoCapitulo(capId) {
-  return dados.modulos
-    .filter((m) => m.capitulo <= capId)
-    .flatMap((m) => m.comandos.map((c) => ({ ...c, modulo: m, novo: m.capitulo === capId })));
+export function estrelasDaSala(sala) {
+  return atividadesDa(sala).reduce((s, ex) => s + estrelasDe(ex.id).filter(Boolean).length, 0);
 }
 
 export function totalEstrelas() {
-  return Object.values(estado.fases).reduce(
-    (soma, f) => soma + (f.estrelas || []).filter(Boolean).length,
-    0
-  );
+  return Object.values(estado.ex).reduce((s, r) => s + (r.estrelas || []).filter(Boolean).length, 0);
 }
 
-export const maxEstrelas = () => todasFases().length * 3;
+export const maxEstrelas = () => dados.salas.reduce((s, sala) => s + atividadesDa(sala).length * 3, 0);
 
-function valorEmXp(registro) {
-  if (!registro?.concluida) return 0;
-  return XP_CONCLUIR + XP_ESTRELA * registro.estrelas.filter(Boolean).length;
+/** Cores dos broches já ganhos, na ordem das salas. */
+export const broches = () => dados.salas.filter((s) => salaConcluida(s.id)).map((s) => s.cor);
+
+export const formado = () => dados.salas.every((s) => salaConcluida(s.id));
+
+function valorEmXp(ex, registro) {
+  if (!registro?.concluido) return 0;
+  const tabela = ex.tipo === "projeto" ? XP.projeto : XP.exercicio;
+  return tabela.concluir + tabela.estrela * registro.estrelas.filter(Boolean).length;
+}
+
+export function xpMaximo(ex) {
+  const t = ex.tipo === "projeto" ? XP.projeto : XP.exercicio;
+  return t.concluir + 3 * t.estrela;
 }
 
 /**
- * Registra uma fase vencida e devolve tudo o que mudou, para a tela de
- * resultado comemorar: XP, nível, peças e módulos novos.
+ * Registra um exercício concluído e devolve tudo o que mudou, para a tela de
+ * resultado comemorar: XP, nível, itens novos, broche e sala liberada.
  */
-export function registrarVitoria(faseId, estrelas) {
-  const antes = estado.fases[faseId];
-  const modulosAntes = modulosInstalados();
-  const nivelAntes = nivelDe(estado.xp).nivel;
+export function registrarVitoria(exId, estrelas) {
+  const { ex, sala } = acharExercicio(exId);
+  const antes = estado.ex[exId];
+  const nivelAntes = nivelAtual().nivel;
+  const salaJaConcluida = salaConcluida(sala.id);
 
   const novo = {
-    concluida: true,
+    concluido: true,
     estrelas: [0, 1, 2].map((i) => Boolean(estrelas[i] || antes?.estrelas?.[i])),
   };
-  const ganho = valorEmXp(novo) - valorEmXp(antes);
-  estado.fases[faseId] = novo;
+  const ganho = valorEmXp(ex, novo) - valorEmXp(ex, antes);
+  estado.ex[exId] = novo;
   estado.xp += ganho;
 
-  const nivelDepois = nivelDe(estado.xp).nivel;
-  const pecasNovas = [];
-  for (let n = nivelAntes + 1; n <= nivelDepois; n++) pecasNovas.push(...pecasDoNivel(n));
-  const modulosNovos = modulosInstalados()
-    .filter((id) => !modulosAntes.includes(id))
-    .map((id) => dados.modulos.find((m) => m.id === id));
+  const nivelDepois = nivelAtual().nivel;
+  const itensNovos = [];
+  for (let n = nivelAntes + 1; n <= nivelDepois; n++) itensNovos.push(...itensDoNivel(n));
+  const concluiuSala = !salaJaConcluida && salaConcluida(sala.id);
 
   salvar();
   return {
-    primeiraVez: !antes?.concluida,
-    estrelasNovas: novo.estrelas.filter(Boolean).length - (antes?.estrelas || []).filter(Boolean).length,
+    primeiraVez: !antes?.concluido,
     xpGanho: ganho,
     nivelAntes,
     nivelDepois,
-    pecasNovas,
-    modulosNovos,
+    itensNovos,
+    broche: concluiuSala ? sala : null,
+    salaNova: concluiuSala ? acharSala(sala.id + 1) : null,
+    formatura: concluiuSala && formado(),
   };
 }

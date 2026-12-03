@@ -19,10 +19,10 @@ pronto.then(
 );
 
 self.onmessage = async (evento) => {
-  const { id, codigo, fase } = evento.data;
+  const { id, codigo, exercicio } = evento.data;
   try {
     const executarJson = await pronto;
-    const texto = executarJson(codigo, JSON.stringify(fase));
+    const texto = executarJson(codigo, JSON.stringify(exercicio));
     self.postMessage({ tipo: "resultado", id, resultado: JSON.parse(texto) });
   } catch (erro) {
     self.postMessage({ tipo: "falhaInterna", id, mensagem: String(erro) });
