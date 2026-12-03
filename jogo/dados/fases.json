@@ -1,0 +1,420 @@
+{
+  "modulos": [
+    {
+      "id": "locomocao",
+      "nome": "Locomoção",
+      "capitulo": 1,
+      "descricao": "Rodas e motor de direção. O básico para se mover pela estação.",
+      "comandos": [
+        { "nome": "andar", "assinatura": "andar()  ou  andar(n)", "descricao": "Anda 1 casa para a frente. Com um número, anda n casas." },
+        { "nome": "virar_esquerda", "assinatura": "virar_esquerda()", "descricao": "Gira 90° para a esquerda do robô, sem sair da casa." },
+        { "nome": "virar_direita", "assinatura": "virar_direita()", "descricao": "Gira 90° para a direita do robô, sem sair da casa." }
+      ]
+    },
+    {
+      "id": "garra",
+      "nome": "Garra",
+      "capitulo": 1,
+      "descricao": "Braços mecânicos para recolher baterias espalhadas pela estação.",
+      "comandos": [
+        { "nome": "pegar", "assinatura": "pegar()", "descricao": "Pega a bateria da casa onde o robô está." }
+      ]
+    },
+    {
+      "id": "memoria",
+      "nome": "Memória e Comunicação",
+      "capitulo": 2,
+      "descricao": "Um chip de memória para guardar valores em variáveis, um leitor de painéis e um alto-falante.",
+      "comandos": [
+        { "nome": "print", "assinatura": "print(valor)", "descricao": "O robô fala (exibe) um texto ou valor no console." },
+        { "nome": "ler_painel", "assinatura": "ler_painel()", "descricao": "Lê o número mostrado no painel da sala e devolve esse número." },
+        { "nome": "abrir_porta", "assinatura": "abrir_porta(codigo)", "descricao": "Digita o código na porta que está à frente do robô." }
+      ]
+    },
+    {
+      "id": "sensores",
+      "nome": "Sensores",
+      "capitulo": 3,
+      "descricao": "Um scanner que deixa o robô perceber o ambiente e tomar decisões.",
+      "comandos": [
+        { "nome": "parede_a_frente", "assinatura": "parede_a_frente()", "descricao": "Devolve True se houver parede ou porta trancada logo à frente, senão False." },
+        { "nome": "tem_bateria", "assinatura": "tem_bateria()", "descricao": "Devolve True se houver bateria na casa onde o robô está, senão False." }
+      ]
+    }
+  ],
+  "capitulos": [
+    {
+      "id": 1,
+      "titulo": "Doca de Manutenção",
+      "conceito": "Sequência de comandos",
+      "descricao": "O robô acabou de ser ativado. Aprenda a dar ordens a ele, uma de cada vez.",
+      "fases": [
+        {
+          "id": "1-1",
+          "titulo": "Primeiros passos",
+          "tipo": "escrever",
+          "briefing": "A escotilha de saída da doca está no fim do corredor. Leve o robô até ela.",
+          "explicacao": "Um **programa** é uma lista de comandos. O computador executa **um comando de cada vez, de cima para baixo**, sem pular nenhum.\n\nCada comando do robô termina com parênteses. Este programa faz o robô andar duas casas:\n\n```\nandar()\nandar()\n```\n\nClique em **Executar** e acompanhe: a linha destacada é a que o robô está executando naquele momento.",
+          "objetivo": { "chegar": true },
+          "objetivo_texto": "Chegue à escotilha de saída (S).",
+          "cenarios": [
+            { "mapa": ["#######", "#>...S#", "#######"] }
+          ],
+          "codigo_inicial": "# Cada linha é um comando para o robô.\nandar()\n",
+          "linhas_meta": 4,
+          "dicas": [
+            "Conte quantas casas existem entre o robô e a saída.",
+            "Cada andar() move o robô só uma casa. Você vai precisar de mais de um.",
+            "Escreva andar() em 4 linhas seguidas."
+          ]
+        },
+        {
+          "id": "1-2",
+          "titulo": "Fazendo a curva",
+          "tipo": "montar",
+          "briefing": "O corredor faz curvas. Monte o programa colocando as peças na ordem certa.",
+          "explicacao": "O robô também pode **virar**. As viradas são do ponto de vista do robô: se ele está olhando para baixo, `virar_esquerda()` faz ele olhar para a direita da tela.\n\n`andar` pode receber um número entre os parênteses, que diz quantas casas andar. Esse número se chama **argumento**:\n\n```\nandar(3)   # o mesmo que andar() três vezes\n```\n\nClique nas peças para colocá-las no programa e use as setas para mudar a ordem. Cuidado: pode sobrar peça!",
+          "objetivo": { "chegar": true },
+          "objetivo_texto": "Monte um programa que leve o robô até a saída (S).",
+          "cenarios": [
+            { "mapa": ["#######", "#>..###", "###.###", "###..S#", "#######"] }
+          ],
+          "linhas": ["andar(2)", "virar_direita()", "andar(2)", "virar_esquerda()", "andar(2)"],
+          "distratores": ["andar(3)"],
+          "dicas": [
+            "Siga o caminho com o dedo na tela: primeiro em frente, depois para baixo, depois para a direita.",
+            "O robô começa olhando para a direita da tela. Para descer, ele precisa virar para a direita dele.",
+            "A ordem é: andar(2), virar_direita(), andar(2), virar_esquerda(), andar(2)."
+          ]
+        },
+        {
+          "id": "1-3",
+          "titulo": "Coleta de baterias",
+          "tipo": "escrever",
+          "briefing": "Há baterias soltas no corredor. Recolha todas antes de sair.",
+          "explicacao": "Com o módulo **Garra**, o robô pode recolher baterias com `pegar()`. Ele só consegue pegar a bateria da casa em que **está**, não a da casa da frente.\n\n```\nandar()\npegar()   # pega a bateria da casa onde o robô parou\n```",
+          "objetivo": { "chegar": true, "baterias": true },
+          "objetivo_texto": "Pegue as 2 baterias e chegue à saída (S).",
+          "cenarios": [
+            { "mapa": ["#######", "#>B.B.#", "#####S#", "#######"] }
+          ],
+          "codigo_inicial": "",
+          "linhas_meta": 7,
+          "dicas": [
+            "Faça por partes: primeiro chegue à primeira bateria e pegue. Execute para conferir.",
+            "Depois de pegar as duas baterias, o robô ainda precisa andar, virar e descer até a saída.",
+            "Uma solução: andar(), pegar(), andar(2), pegar(), andar(), virar_direita(), andar()."
+          ]
+        },
+        {
+          "id": "1-4",
+          "titulo": "Onde o robô vai parar?",
+          "tipo": "prever",
+          "briefing": "Antes de executar um programa, um bom programador imagina o que ele vai fazer.",
+          "explicacao": "Leia o programa **linha por linha**, como o computador faria, e acompanhe o robô no mapa com o dedo.\n\nLembre: as viradas são para a esquerda ou a direita **do robô**, não da tela.",
+          "objetivo": {},
+          "objetivo_texto": "Escolha a casa em que o robô vai terminar.",
+          "cenarios": [
+            { "mapa": ["#######", "#>....#", "#.....#", "#.abcd#", "#######"] }
+          ],
+          "codigo": "andar(3)\nvirar_direita()\nandar(2)\nvirar_direita()\nandar()\n",
+          "pergunta": "Em qual casa marcada o robô vai terminar?",
+          "opcoes": [
+            { "id": "a", "texto": "Casa A", "explicacao": "Quase! No fim o robô anda só uma casa, com andar() sem número." },
+            { "id": "b", "texto": "Casa B", "explicacao": "Isso! O robô desce olhando para baixo, vira para a direita dele (que é a esquerda da tela) e anda uma casa." },
+            { "id": "c", "texto": "Casa C", "explicacao": "Essa é a posição antes da última linha. O programa só termina depois de executar o último andar()." },
+            { "id": "d", "texto": "Casa D", "explicacao": "Olhando para baixo, a direita do robô é a esquerda da tela. As viradas são do ponto de vista do robô." }
+          ],
+          "resposta": "b",
+          "dicas": [
+            "Depois de andar(3), o robô está em cima da casa C.",
+            "Depois de virar_direita() e andar(2), ele está na casa C, olhando para baixo.",
+            "Imagine-se no lugar do robô, olhando para baixo. Para que lado da tela fica a sua mão direita?"
+          ]
+        },
+        {
+          "id": "1-5",
+          "titulo": "Rota com defeito",
+          "tipo": "consertar",
+          "briefing": "Outro técnico escreveu esta rota, mas ela não funciona. Encontre e conserte os erros.",
+          "explicacao": "Achar e corrigir erros em programas se chama **depurar** (em inglês, *debug*). Todo programador passa boa parte do tempo fazendo isso.\n\nUma boa estratégia: use **Passo a passo** e compare o que o robô faz com o que ele deveria fazer. O erro está na primeira linha em que os dois diferem.",
+          "objetivo": { "chegar": true, "baterias": true },
+          "objetivo_texto": "Corrija o programa para pegar a bateria e chegar à saída (S).",
+          "cenarios": [
+            { "mapa": ["########", "#>..####", "###.####", "###B..S#", "########"] }
+          ],
+          "codigo_inicial": "andar(2)\nvirar_esquerda()\nandar(2)\nvirar_esquerda()\nandar(3)\n",
+          "linhas_meta": 6,
+          "dicas": [
+            "Execute primeiro e veja em qual linha o robô bate na parede.",
+            "Na segunda linha o robô precisa descer. Para qual lado ele deve virar?",
+            "Há mais um problema: o robô passa pela bateria sem pegá-la. Falta um pegar() no lugar certo."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "titulo": "Laboratório de Dados",
+      "conceito": "Variáveis e valores",
+      "descricao": "As portas do laboratório pedem códigos. O robô vai precisar lembrar e calcular valores.",
+      "fases": [
+        {
+          "id": "2-1",
+          "titulo": "Sistema online",
+          "tipo": "escrever",
+          "briefing": "O robô ganhou um alto-falante. Faça ele anunciar que está pronto.",
+          "explicacao": "`print` faz o robô **exibir** uma mensagem no console. Um texto precisa ficar entre aspas e se chama **string**:\n\n```\nprint(\"Bom dia\")\nprint(\"Tudo certo\")\n```\n\nCada `print` exibe uma linha. As letras precisam ser exatamente as pedidas, com maiúsculas e pontuação.",
+          "objetivo": { "saida": ["Sistema online!", "Pronto para a missão."] },
+          "objetivo_texto": "Exiba as duas linhas: Sistema online! e Pronto para a missão.",
+          "cenarios": [
+            { "mapa": ["#####", "#.>.#", "#####"] }
+          ],
+          "codigo_inicial": "# Use print para o robô falar.\n",
+          "linhas_meta": 2,
+          "dicas": [
+            "Você vai precisar de dois print, um para cada linha.",
+            "O texto vai entre aspas dentro dos parênteses: print(\"...\").",
+            "print(\"Sistema online!\") e, na linha de baixo, print(\"Pronto para a missão.\")"
+          ]
+        },
+        {
+          "id": "2-2",
+          "titulo": "A porta que muda de senha",
+          "tipo": "escrever",
+          "briefing": "A porta pede o código mostrado no painel da sala. Mas o código muda toda vez!",
+          "explicacao": "Uma **variável** é uma caixa com nome que guarda um valor:\n\n```\nidade = 18\nprint(idade)   # mostra 18\n```\n\nO `=` em programação **não** é a igualdade da matemática. Ele quer dizer: *calcule o lado direito e guarde o resultado na caixa da esquerda*.\n\n`ler_painel()` devolve o número do painel, e você pode guardá-lo numa variável: `codigo = ler_painel()`.\n\nEsta fase tem **2 cenários**, cada um com um código diferente. O programa precisa funcionar nos dois, então não adianta escrever o número na mão.",
+          "objetivo": { "chegar": true },
+          "objetivo_texto": "Abra a porta com o código do painel e chegue à saída (S). Funciona nos 2 cenários?",
+          "cenarios": [
+            { "mapa": ["#######", "#>.D.S#", "#######"], "painel": 42, "codigo_porta": 42 },
+            { "mapa": ["#######", "#>.D.S#", "#######"], "painel": 17, "codigo_porta": 17 }
+          ],
+          "codigo_inicial": "andar()\n",
+          "linhas_meta": 4,
+          "dicas": [
+            "Primeiro o robô precisa ficar de frente para a porta. Depois, ler o painel.",
+            "Guarde o valor do painel numa variável: codigo = ler_painel()",
+            "Use a variável na porta: abrir_porta(codigo). Depois ande até a saída."
+          ]
+        },
+        {
+          "id": "2-3",
+          "titulo": "Calculando o código",
+          "tipo": "consertar",
+          "briefing": "Nesta ala, o código da porta é o DOBRO do número do painel. O programa abaixo tem erros.",
+          "explicacao": "Variáveis podem guardar o resultado de contas:\n\n```\nvalor = 7\ndobro = valor * 2   # dobro guarda 14\n```\n\nEm Python, `*` é multiplicação, `/` é divisão, `+` é soma e `-` é subtração.\n\nObserve o **painel de variáveis** durante a execução para ver o que cada caixa guarda.",
+          "objetivo": { "chegar": true },
+          "objetivo_texto": "Corrija o programa para abrir a porta com o dobro do painel e chegar à saída (S).",
+          "cenarios": [
+            { "mapa": ["#######", "#>....#", "####D##", "####S##", "#######"], "painel": 8, "codigo_porta": 16 },
+            { "mapa": ["#######", "#>....#", "####D##", "####S##", "#######"], "painel": 21, "codigo_porta": 42 }
+          ],
+          "codigo_inicial": "andar(3)\nvirar_direita()\nvalor = ler_painel()\ncodigo = valor + 2\nabrir_porta(valor)\nandar(2)\n",
+          "linhas_meta": 6,
+          "dicas": [
+            "Execute passo a passo e olhe o painel de variáveis. Quanto vale codigo?",
+            "O dobro de um número é ele vezes 2. Qual operação a linha 4 está fazendo?",
+            "Há um segundo erro: a porta está recebendo a variável errada. Ela deve receber codigo."
+          ]
+        },
+        {
+          "id": "2-4",
+          "titulo": "A caixa não muda sozinha",
+          "tipo": "prever",
+          "briefing": "Um teste rápido do chip de memória do robô.",
+          "explicacao": "Quando o computador executa `y = x + 3`, ele faz a conta **naquele momento** e guarda o resultado em `y`.\n\nA variável guarda o **valor**, não a conta.",
+          "objetivo": {},
+          "objetivo_texto": "Escolha o que o robô vai exibir.",
+          "cenarios": [
+            { "mapa": ["#####", "#.>.#", "#####"] }
+          ],
+          "codigo": "x = 5\ny = x + 3\nx = 10\nprint(y)\n",
+          "pergunta": "O que este programa vai exibir?",
+          "opcoes": [
+            { "id": "a", "texto": "13", "explicacao": "Esse é um engano muito comum! y recebeu 8 na linha 2. Mudar x depois não muda y, porque y guardou o valor, não a conta." },
+            { "id": "b", "texto": "8", "explicacao": "Isso! Na linha 2, y recebe 5 + 3 = 8. A linha 3 muda só a caixa x." },
+            { "id": "c", "texto": "10", "explicacao": "print(y) mostra o valor guardado em y, não em x." },
+            { "id": "d", "texto": "y", "explicacao": "Sem aspas, y é o nome de uma variável, e print mostra o valor guardado nela. Para exibir a letra y seria print(\"y\")." }
+          ],
+          "resposta": "b",
+          "dicas": [
+            "Execute mentalmente uma linha por vez e anote num papel o valor de cada variável.",
+            "Depois da linha 2, quanto vale y?",
+            "A linha 3 muda x. Ela mexe em y?"
+          ]
+        },
+        {
+          "id": "2-5",
+          "titulo": "Contador de baterias",
+          "tipo": "montar",
+          "briefing": "A central quer saber quantas baterias o robô recolheu. Monte um programa que conte enquanto coleta.",
+          "explicacao": "Um uso clássico de variável é o **contador**:\n\n```\npontos = 0\npontos = pontos + 1   # agora pontos vale 1\n```\n\nA segunda linha parece estranha na matemática, mas lembre: o computador **primeiro calcula** o lado direito (0 + 1) e **depois guarda** o resultado na caixa `pontos`.",
+          "objetivo": { "chegar": true, "baterias": true, "saida": ["2"] },
+          "objetivo_texto": "Pegue as baterias, chegue à saída (S) e exiba quantas baterias foram coletadas.",
+          "cenarios": [
+            { "mapa": ["######", "#>BBS#", "######"] }
+          ],
+          "linhas": ["baterias = 0", "andar()", "pegar()", "baterias = baterias + 1", "andar()", "pegar()", "baterias = baterias + 1", "andar()", "print(baterias)"],
+          "distratores": ["print(\"baterias\")", "baterias = 1"],
+          "dicas": [
+            "O contador precisa começar em zero antes de qualquer coleta.",
+            "Logo depois de cada pegar(), aumente o contador em 1.",
+            "Com aspas, print(\"baterias\") exibe a palavra baterias, não o número. Qual dos dois print você quer?"
+          ]
+        },
+        {
+          "id": "2-6",
+          "titulo": "Texto mais número",
+          "tipo": "consertar",
+          "briefing": "O robô precisa anunciar a carga da bateria antes de sair, por exemplo: Carga: 75%",
+          "explicacao": "Valores têm **tipos**. `75` é um número inteiro (`int`) e `\"75\"` é um texto (`str`).\n\nO `+` entre dois textos **junta** os textos. Mas Python não sabe juntar texto com número, e dá erro. Para transformar um número em texto, use `str()`:\n\n```\nidade = 18\nprint(\"Idade: \" + str(idade))   # Idade: 18\n```\n\nO painel de variáveis mostra o tipo de cada valor.",
+          "objetivo": { "chegar": true },
+          "objetivo_texto": "Anuncie a carga no formato Carga: 75% e chegue à saída (S).",
+          "cenarios": [
+            { "mapa": ["######", "#>..S#", "######"], "painel": 75, "saida": ["Carga: 75%"] },
+            { "mapa": ["######", "#>..S#", "######"], "painel": 30, "saida": ["Carga: 30%"] }
+          ],
+          "codigo_inicial": "carga = ler_painel()\nprint(\"Carga: \" + carga + \"%\")\nandar(3)\n",
+          "linhas_meta": 3,
+          "dicas": [
+            "Leia a mensagem de erro: ela diz qual é o problema e em que linha.",
+            "carga guarda um número (int). \"Carga: \" é um texto (str).",
+            "Troque carga por str(carga) na linha 2."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "titulo": "Setor de Navegação",
+      "conceito": "Condicionais (if / else)",
+      "descricao": "Os corredores mudam de configuração. Com sensores, o robô aprende a tomar decisões.",
+      "fases": [
+        {
+          "id": "3-1",
+          "titulo": "Se houver bateria...",
+          "tipo": "escrever",
+          "briefing": "Às vezes há uma bateria no meio do corredor, às vezes não. Se tentar pegar onde não há nada, o robô dá erro.",
+          "explicacao": "Com `if` (*se*), o robô executa um bloco de comandos **só quando uma condição é verdadeira**:\n\n```\nif parede_a_frente():\n    virar_direita()\nandar()\n```\n\nRepare em duas coisas:\n\n- a linha do `if` termina com **dois-pontos** `:`\n- os comandos de dentro do `if` ficam **recuados** com 4 espaços (use a tecla Tab). O recuo diz ao Python o que pertence ao `if`.\n\nA linha `andar()`, sem recuo, sempre executa.",
+          "objetivo": { "chegar": true, "baterias": true },
+          "objetivo_texto": "Pegue a bateria só se ela existir e chegue à saída (S). Funciona nos 2 cenários?",
+          "cenarios": [
+            { "mapa": ["#######", "#>.B.S#", "#######"] },
+            { "mapa": ["#######", "#>...S#", "#######"] }
+          ],
+          "codigo_inicial": "andar(2)\n# Complete aqui: pegue a bateria só se ela existir\n\nandar(2)\n",
+          "linhas_meta": 4,
+          "dicas": [
+            "O sensor tem_bateria() responde True ou False.",
+            "A estrutura é: if tem_bateria(): e, na linha de baixo, um comando recuado.",
+            "if tem_bateria():\n    pegar()"
+          ]
+        },
+        {
+          "id": "3-2",
+          "titulo": "Caminho bloqueado",
+          "tipo": "escrever",
+          "briefing": "Às vezes há uma parede logo à frente do robô. Quando houver, ele deve dar a volta por baixo.",
+          "explicacao": "Com `else` (*senão*), você diz o que fazer quando a condição é **falsa**:\n\n```\nif tem_bateria():\n    pegar()\nelse:\n    print(\"Nada aqui\")\n```\n\nSó um dos dois blocos é executado, nunca os dois. O `else` também termina com `:` e fica alinhado com o `if`.",
+          "objetivo": { "chegar": true },
+          "objetivo_texto": "Chegue à saída (S) com ou sem a parede no caminho.",
+          "cenarios": [
+            { "mapa": ["#######", "#>...S#", "#.....#", "#######"] },
+            { "mapa": ["#######", "#>#..S#", "#.....#", "#######"] }
+          ],
+          "codigo_inicial": "if parede_a_frente():\n    # dê a volta por baixo\n    virar_direita()\nelse:\n    # caminho livre\n    andar(4)\n",
+          "linhas_meta": 9,
+          "dicas": [
+            "Resolva um cenário de cada vez. O bloco do else já resolve o cenário sem parede.",
+            "Na volta por baixo: virar para baixo, descer 1, virar para a direita da tela, andar 4, subir 1.",
+            "Dentro do if: virar_direita(), andar(), virar_esquerda(), andar(4), virar_esquerda(), andar()."
+          ]
+        },
+        {
+          "id": "3-3",
+          "titulo": "Modo economia",
+          "tipo": "prever",
+          "briefing": "O robô decide como se mover de acordo com a energia.",
+          "explicacao": "Em uma condição você pode comparar valores:\n\n- `>` maior que, `<` menor que\n- `>=` maior ou igual, `<=` menor ou igual\n- `==` igual (dois sinais!) e `!=` diferente\n\nUma comparação tem como resultado `True` (verdadeiro) ou `False` (falso).",
+          "objetivo": {},
+          "objetivo_texto": "Escolha o que o robô vai exibir.",
+          "cenarios": [
+            { "mapa": ["#####", "#.>.#", "#####"] }
+          ],
+          "codigo": "energia = 30\nif energia > 50:\n    print(\"Correr\")\nelse:\n    print(\"Economizar\")\nprint(\"Fim\")\n",
+          "pergunta": "O que este programa vai exibir?",
+          "opcoes": [
+            { "id": "a", "texto": "Correr\nFim", "explicacao": "30 > 50 é falso, então o bloco do if é pulado." },
+            { "id": "b", "texto": "Economizar\nFim", "explicacao": "Isso! A condição é falsa, então executa o else. A última linha não tem recuo, então executa sempre." },
+            { "id": "c", "texto": "Economizar", "explicacao": "Quase! print(\"Fim\") não tem recuo, então não faz parte do else e é executado de qualquer jeito." },
+            { "id": "d", "texto": "Correr\nEconomizar\nFim", "explicacao": "O if e o else nunca executam os dois: é um ou outro." }
+          ],
+          "resposta": "b",
+          "dicas": [
+            "Primeiro descubra: 30 > 50 é verdadeiro ou falso?",
+            "Só um dos blocos, if ou else, é executado.",
+            "Veja o recuo da última linha. Ela está dentro de algum bloco?"
+          ]
+        },
+        {
+          "id": "3-4",
+          "titulo": "Três caminhos",
+          "tipo": "montar",
+          "briefing": "O painel indica a sala de destino: 1 = esquerda, 2 = direita, 3 = em frente.",
+          "explicacao": "Quando há mais de duas opções, use `elif` (*senão, se*):\n\n```\nif nota >= 7:\n    print(\"Aprovado\")\nelif nota >= 4:\n    print(\"Recuperação\")\nelse:\n    print(\"Reprovado\")\n```\n\nO Python testa as condições de cima para baixo e executa **só o primeiro** bloco cuja condição for verdadeira.",
+          "objetivo": { "chegar": true },
+          "objetivo_texto": "Monte um programa que siga o painel e chegue à saída (S) nos 3 cenários.",
+          "cenarios": [
+            { "mapa": ["#######", "###.###", "#S.^..#", "#######"], "painel": 1 },
+            { "mapa": ["#######", "###.###", "#..^.S#", "#######"], "painel": 2 },
+            { "mapa": ["#######", "###S###", "#..^..#", "#######"], "painel": 3 }
+          ],
+          "linhas": ["sala = ler_painel()", "if sala == 1:", "    virar_esquerda()", "    andar(2)", "elif sala == 2:", "    virar_direita()", "    andar(2)", "else:", "    andar()"],
+          "distratores": ["if sala = 1:", "elif sala = 2:"],
+          "dicas": [
+            "Comece lendo o painel e guardando numa variável.",
+            "Para comparar use == (dois sinais). Um = só serve para guardar valor numa variável.",
+            "Ordem: ler o painel, if sala == 1 (esquerda), elif sala == 2 (direita), else (em frente)."
+          ]
+        },
+        {
+          "id": "3-5",
+          "titulo": "Inspeção final",
+          "tipo": "consertar",
+          "briefing": "Última tarefa do setor: pegar a bateria (se houver) e seguir para o lado indicado pela temperatura. O programa tem 3 erros.",
+          "explicacao": "Erros de **sintaxe** são erros de escrita: o Python nem começa a executar. Os mais comuns em `if`/`else` são:\n\n- esquecer os dois-pontos `:` no fim da linha\n- usar `=` (guardar) no lugar de uma comparação como `==` ou `>`\n- esquecer o recuo das linhas de dentro do bloco\n\nRegra da missão: se a temperatura for **maior que 30**, vire à direita; senão, vire à esquerda. Depois ande uma casa.",
+          "objetivo": { "chegar": true, "baterias": true },
+          "objetivo_texto": "Corrija os 3 erros e chegue à saída (S) nos 2 cenários.",
+          "cenarios": [
+            { "mapa": ["#####", "###.#", "#>B.#", "###S#", "#####"], "painel": 45 },
+            { "mapa": ["#####", "###S#", "#>..#", "###.#", "#####"], "painel": 20 }
+          ],
+          "codigo_inicial": "andar()\nif tem_bateria()\n    pegar()\nandar()\ntemperatura = ler_painel()\nif temperatura = 30:\n    virar_direita()\nelse:\nvirar_esquerda()\nandar()\n",
+          "linhas_meta": 10,
+          "dicas": [
+            "Execute e leia a mensagem de erro. Ela aponta a linha do primeiro problema.",
+            "A regra é \"maior que 30\". Qual símbolo significa maior que?",
+            "A linha depois do else: precisa de recuo de 4 espaços."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "titulo": "Reator Central",
+      "conceito": "Laços (for / while)",
+      "descricao": "Em breve: o robô ganha o Piloto Automático e aprende a repetir tarefas.",
+      "em_breve": true,
+      "fases": []
+    },
+    {
+      "id": 5,
+      "titulo": "Ponte de Comando",
+      "conceito": "Funções",
+      "descricao": "Em breve: crie suas próprias rotinas e ensine comandos novos ao robô.",
+      "em_breve": true,
+      "fases": []
+    }
+  ]
+}
